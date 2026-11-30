@@ -1,4 +1,4 @@
-import type { ComponentType, CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ElementType, ReactNode } from 'react';
 import { Chip, type ChipTone } from './Card';
 import { StatusDot, type Tone } from './Status';
 import styles from './ItemList.module.css';
@@ -15,8 +15,10 @@ export interface Item {
   sub?: ReactNode;
   /** Its state as a dot and a word, and a detail after it ("1 Gbps"). */
   state?: { tone: Tone; label: string; detail?: ReactNode };
-  /** Its address, read a character at a time. */
+  /** Its address, read a character at a time; several are listed in full on hover. */
   address?: ReactNode;
+  /** The whole address list, for the hover title when `address` is cut short. */
+  addressTitle?: string;
   /** What it is doing: the router behind it, the network it joined. */
   detail?: ReactNode;
   /** Its role, as a chip at the row's end: "Uplink 1", "Clients". */
@@ -25,8 +27,11 @@ export interface Item {
   to?: string;
 }
 
-/** A router's link (react-router's `Link`), so a row navigates in place. An `<a>` by default. */
-export type LinkComponent = ComponentType<{ to: string; className?: string; children: ReactNode }>;
+/**
+ * A router's link (react-router's `Link`), so a row navigates in place; it
+ * is given `to`, `className` and the row. An `<a>` by default.
+ */
+export type LinkComponent = ElementType;
 
 function Anchor({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
   return <a href={to} className={className}>{children}</a>;
@@ -54,7 +59,7 @@ export function ItemList({ items, link: LinkAs = Anchor }: { items: Item[]; link
               {item.state && <StatusDot tone={item.state.tone}>{item.state.label}</StatusDot>}
               {item.state?.detail && <span className={styles.sub}>{item.state.detail}</span>}
             </span>
-            <span className={styles.address}>{item.address ?? <span className={styles.none}>—</span>}</span>
+            <span className={styles.address} title={item.addressTitle}>{item.address ?? <span className={styles.none}>—</span>}</span>
             <span className={styles.detail}>{item.detail}</span>
             <span className={styles.tag}>{item.tag && <Chip tone={item.tag.tone ?? 'neutral'}>{item.tag.label}</Chip>}</span>
             <span className={styles.chevron} aria-hidden="true">{item.to ? '›' : ''}</span>

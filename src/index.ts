@@ -7,6 +7,7 @@ export { Card, Chip, Lamp, toneOf, type ChipTone } from './Card';
 export { PropertyGrid, Property } from './PropertyGrid';
 export { ChannelScale, axisOf, type ChannelReading } from './ChannelScale';
 export { IndicatorGrid, type Indicator, type IndicatorState } from './IndicatorGrid';
+export { StateTimeline, spanText, type StateLane, type StateSpan } from './StateTimeline';
 export { ItemList, type Item, type LinkComponent } from './ItemList';
 export { Tiles, Tile } from './Tiles';
 export { paletteVars, type HostPalette } from './palette';

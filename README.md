@@ -23,6 +23,8 @@ other.
 - **ChannelScale**: one quantity across its channels on one axis, with its
   target line or band; channels with no reading listed under it.
 - **IndicatorGrid**: on/off, modes and reasons as a panel of lamps and chips.
+- **StateTimeline**: states over a period, a lane per value, with how long
+  each held under it and the time nothing was reported hatched.
 - **ItemList**: a thing's parts (interfaces, uplinks, radios) as rows of
   icon, state, address, detail and role, each opening its page.
 - **Tiles**: the few numbers a page is about, in one frame.

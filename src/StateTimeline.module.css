@@ -1,0 +1,95 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: var(--label-w, 110px) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.label {
+  overflow: hidden;
+  color: var(--text-secondary);
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  min-width: 0;
+}
+
+/* Uncovered time is the strip itself, hatched: nothing reported. */
+.strip,
+.gap {
+  background: repeating-linear-gradient(135deg, var(--bg-inset) 0 4px, var(--border-primary) 4px 8px);
+}
+
+.strip {
+  position: relative;
+  height: 14px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--chip) 70%, var(--card-bg));
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+}
+
+.entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.total {
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--chip) 70%, var(--card-bg));
+}
+
+.swatch.gap {
+  background: repeating-linear-gradient(135deg, var(--bg-inset) 0 3px, var(--border-primary) 3px 6px);
+}
+
+.ok { --chip: var(--status-success); }
+.warn { --chip: var(--status-warning); }
+.bad { --chip: var(--status-error); }
+.info { --chip: var(--status-info); }
+.accent { --chip: var(--accent); }
+.off,
+.neutral { --chip: var(--text-tertiary); }

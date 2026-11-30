@@ -1,0 +1,80 @@
+/* ---- a card ---- */
+.card {
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* One quiet control, on a slim row of its own at the top right: over the
+   content it covered a list's first row. */
+.action {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.flush > .action {
+  margin: 0;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+/* ---- a chip ---- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--chip) 15%, transparent);
+  color: var(--chip);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.ok { --chip: var(--status-success); }
+.warn { --chip: var(--status-warning); }
+.bad { --chip: var(--status-error); }
+.info { --chip: var(--status-info); }
+.accent { --chip: var(--accent); }
+.off,
+.neutral { --chip: var(--text-secondary); }
+
+.chip.neutral,
+.chip.off {
+  background: var(--bg-tertiary);
+}
+
+/* ---- a lamp ---- */
+.lamp {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chip);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--chip) 20%, transparent);
+}
+
+.lamp.neutral,
+.lamp.off {
+  box-shadow: none;
+}
+
+/* No reading: a ring, not a color. */
+.unlit {
+  width: 5px;
+  height: 5px;
+  border: 1.5px solid var(--status-off);
+  background: none;
+  box-shadow: none;
+}

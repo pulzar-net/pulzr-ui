@@ -16,6 +16,18 @@ other.
 - **DeviceImage**: a device's photo on its stage, or a drawing of its case.
 - **PortsDiagram**: a device's face, as on the case: its antennas, modem,
   slots and power, then its Ethernet jacks lit by their link.
+- **Card**, **Chip**, **Lamp**: the one raised surface (no title; one quiet
+  action at most), a state's word on its tint, an indicator's light.
+- **PropertyGrid**: what one thing is, each property its label over its
+  value, as many to a row as fit. Never a two-column table of rows.
+- **ChannelScale**: one quantity across its channels on one axis, with its
+  target line or band; channels with no reading listed under it.
+- **IndicatorGrid**: on/off, modes and reasons as a panel of lamps and chips.
+- **ItemList**: a thing's parts (interfaces, uplinks, radios) as rows of
+  icon, state, address, detail and role, each opening its page.
+- **Tiles**: the few numbers a page is about, in one frame.
+- **paletteVars**: the tokens from a host's theme, for a dashboard panel or
+  any host that does not load `tokens.css`.
 
 The package names no hardware. Whoever supports a device describes it as a
 `Hardware` (its form, antennas, connectors, Ethernet ports and photo with its
@@ -36,9 +48,12 @@ import '@pulzr/ui/tokens.css';
 ```
 
 ```tsx
-import { DeviceImage, PortsDiagram, RadioIcon, StatusDot } from '@pulzr/ui';
+import { ChannelScale, DeviceImage, IndicatorGrid, PortsDiagram, Property, PropertyGrid, RadioIcon, StatusDot } from '@pulzr/ui';
 
 <StatusDot tone="ok" live>Online</StatusDot>
+<PropertyGrid><Property label="Firmware" mono>0.4.0</Property></PropertyGrid>
+<ChannelScale unit="%" min={0} max={100} target={80} readings={[{ label: 'Leaf', value: 45 }]} />
+<IndicatorGrid items={[{ label: 'Heater', state: { label: 'On', color: 'success' } }]} />
 <RadioIcon radio="lorawan" />
 <DeviceImage hardware={hardware} size="lg" />
 <PortsDiagram hardware={hardware} ports={ports} active={{ lora: true, lte: true }} />

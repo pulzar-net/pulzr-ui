@@ -1,0 +1,59 @@
+/* One frame, divided. Each cell rules its own top and left edge and the
+   frame clips the outer ones, so the rules are right however the cells wrap
+   and a short last row ends in the card's surface. */
+.grid {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.bare {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 14px;
+  box-shadow: -1px 0 0 var(--border-primary), 0 -1px 0 var(--border-primary);
+}
+
+.wide {
+  grid-column: span 2;
+}
+
+.label {
+  color: var(--label-color);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+}
+
+.value {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A value that cannot break (a fingerprint, an EUI) wraps rather than being
+   cut off: it is the one somebody compares character by character. */
+.mono {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  color: var(--text-tertiary);
+  font-size: 13px;
+}

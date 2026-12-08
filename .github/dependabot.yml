@@ -7,6 +7,13 @@ updates:
     groups:
       npm:
         patterns: ['*']
+    ignore:
+      # Checked against the oldest React the peer range allows: the consoles
+      # that compile this are on React 18.
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

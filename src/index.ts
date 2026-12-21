@@ -11,3 +11,6 @@ export { StateTimeline, spanText, type StateLane, type StateSpan } from './State
 export { ItemList, type Item, type LinkComponent } from './ItemList';
 export { Tiles, Tile } from './Tiles';
 export { paletteVars, type HostPalette } from './palette';
+export { TopologyNode, topologyNodeSize } from './TopologyNode';
+export { bandName, portName, interfaceNames, linkRate, type Band, type InterfaceKind, type Nameable } from './interfaces';
+export { CLIENT_ACTIVE_SECONDS, clientActive, type ClientPresence } from './clients';

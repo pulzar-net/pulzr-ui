@@ -28,6 +28,13 @@ other.
 - **ItemList**: a thing's parts (interfaces, uplinks, radios) as rows of
   icon, state, address, detail and role, each opening its page.
 - **Tiles**: the few numbers a page is about, in one frame.
+- **TopologyNode**: one thing on a network graph, a disc with its glyph or
+  picture, its name and one line; the host's graph library places it.
+- **interfaceNames**, **portName**, **bandName**, **linkRate**: what a
+  gateway's interfaces are called (LAN 1, WAN, Wi-Fi 5 GHz, Wi-Fi 5 GHz 2)
+  and a link's rate, the same in every console.
+- **clientActive**: which network clients a list shows, as a router does:
+  the ones heard from in the last hour, unless a person ignored one.
 - **paletteVars**: the tokens from a host's theme, for a dashboard panel or
   any host that does not load `tokens.css`.
 

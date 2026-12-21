@@ -1,0 +1,121 @@
+/* A node on a network graph: a disc, its name, one line. Sizes here match
+   topologyNodeSize, which the layout engine places by. */
+
+.node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  color: var(--text-primary);
+  text-align: center;
+  transition: opacity 160ms ease;
+}
+
+.disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--tint, var(--text-secondary));
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.disc > svg {
+  stroke: currentColor;
+}
+
+.node:hover .disc {
+  box-shadow: var(--card-shadow-hover);
+}
+
+.lg .disc { width: 56px; height: 56px; border-width: 2px; }
+.md .disc { width: 40px; height: 40px; }
+.sm .disc { width: 30px; height: 30px; }
+
+/* A tinted disc for what belongs to one radio or wire. */
+.node[style] .disc {
+  background: color-mix(in srgb, var(--tint) 12%, var(--card-bg));
+  border-color: color-mix(in srgb, var(--tint) 40%, var(--card-border));
+}
+
+.pictured {
+  overflow: hidden;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.pictured img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.square { border-radius: 10px; }
+.dashed { border-style: dashed; }
+
+.stacked {
+  box-shadow: 3px -3px 0 -1px var(--card-bg), 3px -3px 0 0 var(--card-border),
+    6px -6px 0 -1px var(--card-bg), 6px -6px 0 0 var(--card-border);
+}
+
+/* State as the ring: only what wants a look colors it. */
+.ok { border-color: var(--status-success); }
+.warn { border-color: var(--status-warning); }
+.bad { border-color: var(--status-error); }
+.info { border-color: var(--status-info); }
+.off { border-color: var(--border-secondary); border-style: dashed; }
+.off > svg { opacity: .55; }
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px;
+  height: 16px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  background: var(--status-error);
+  color: var(--text-inverse);
+}
+
+.title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.sub {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 13px;
+  color: var(--text-tertiary);
+}
+
+.sm .title { font-size: 11px; font-weight: 500; }
+
+.dim { opacity: .28; }
+
+.hit .disc {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent), var(--card-shadow);
+}

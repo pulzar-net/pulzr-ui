@@ -52,6 +52,19 @@ other.
 - **StepPage**, **StepCode**, **StepQr**, **StepLink**: the one page every
   step from the Pulzr site to a gateway's console is drawn on (sign in,
   claim, adopt, hand off), each step its own words.
+- **Button**, **TextField**, **SelectField**, **CheckboxField**,
+  **Segmented**, **Notice**, **Spinner**: the controls the shared parts are
+  built from.
+- **SettingsList**, **SettingsCard**, **SettingsRow**, **SettingsActions**:
+  a settings page as a column of cards, a row per setting, the complex ones
+  a row that opens their dialog or page.
+- **UplinkOrder**: the uplinks in the order they are tried, dragged (or
+  moved from the keyboard) into a new one; the one in use marked.
+- **`@pulzr/ui/wifi`**: a gateway's Wi-Fi radios, a card each, each an
+  access point or an uplink; the join wizard (scan, credentials, the 802.1X
+  server's certificate, the outcome); the radio, network and uplink dialogs.
+  The host gives a `WifiBackend`: the gateway's console calls its own API,
+  the cloud's sends the same changes over its tunnel.
 
 The package names no hardware. Whoever supports a device describes it as a
 `Hardware` (its form, antennas, connectors, Ethernet ports and photo with its

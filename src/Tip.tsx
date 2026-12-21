@@ -5,7 +5,12 @@ import { autoUpdate, flip, offset, shift, useFloating, type Placement } from '@f
 import styles from './Tip.module.css';
 
 /** A lucide icon, or anything drawn the same way. */
-export type IconComponent = ComponentType<{ size?: number | string; strokeWidth?: number | string; className?: string }>;
+export type IconComponent = ComponentType<{
+  size?: number | string;
+  strokeWidth?: number | string;
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
+}>;
 
 /**
  * Open on hover or focus, and on a tap: a touch screen has no hover, and a

@@ -1,0 +1,183 @@
+/* Controls.tsx */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.button:hover:not(:disabled) { background: var(--bg-tertiary); border-color: var(--border-secondary); }
+.button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.primary { border-color: var(--accent); background: var(--accent); color: var(--text-inverse); }
+.primary:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); }
+
+.danger { border-color: color-mix(in srgb, var(--status-error) 45%, transparent); color: var(--status-error); }
+.danger:hover:not(:disabled) { border-color: var(--status-error); background: var(--status-error); color: var(--text-inverse); }
+
+.quiet { border-color: transparent; background: transparent; color: var(--text-secondary); }
+.quiet:hover:not(:disabled) { border-color: transparent; background: var(--bg-tertiary); color: var(--text-primary); }
+
+.row { height: 22px; padding: 0 9px; border-radius: var(--radius-sm); font-size: 12px; }
+
+.busy {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 999px;
+  animation: spin 0.7s linear infinite;
+}
+
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.label { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+
+.input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.input:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--accent-subtle); }
+.input:disabled { background: var(--bg-tertiary); color: var(--text-tertiary); cursor: not-allowed; }
+
+.select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23808898' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 9px center;
+  background-repeat: no-repeat;
+}
+
+/* Never proportional for anything transcribed by hand: a 1 becomes an l. */
+.mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace; font-size: 12.5px; letter-spacing: 0.02em; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Drawn rather than left to the browser, whose unchecked box was a solid dark
+   square in dark mode: the one thing a checkbox has to get right. */
+.check input {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 1.5px solid var(--border-secondary);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  cursor: inherit;
+}
+
+.check input:checked {
+  border-color: var(--accent);
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+}
+
+.check input:disabled { opacity: 0.5; }
+.check input:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.noticeIcon { flex: 0 0 auto; margin-top: 1px; }
+.info { border-color: color-mix(in srgb, var(--status-info) 25%, transparent); background: color-mix(in srgb, var(--status-info) 8%, transparent); }
+.success { border-color: color-mix(in srgb, var(--accent) 28%, transparent); background: var(--accent-subtle); }
+.warning { border-color: color-mix(in srgb, var(--status-warning) 30%, transparent); background: color-mix(in srgb, var(--status-warning) 10%, transparent); }
+.error { border-color: color-mix(in srgb, var(--status-error) 28%, transparent); background: color-mix(in srgb, var(--status-error) 9%, transparent); }
+.info .noticeIcon { color: var(--status-info); }
+.success .noticeIcon { color: var(--accent); }
+.warning .noticeIcon { color: var(--status-warning); }
+.error .noticeIcon { color: var(--status-error); }
+
+.waiting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 96px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--border-secondary);
+  border-top-color: var(--accent);
+  border-radius: 999px;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+}
+
+.segmented button {
+  padding: 5px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmented button:hover { color: var(--text-primary); }
+.segmented .on,
+.segmented .on:hover { background: var(--bg-primary); color: var(--text-primary); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+.segmented button:disabled { cursor: default; opacity: 0.6; }
+.segmented button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }

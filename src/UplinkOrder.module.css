@@ -1,0 +1,191 @@
+/* UplinkOrder.tsx: the uplinks in failover order, a grip, the place, then the
+   row that links into the uplink's settings. The grip and the row's action
+   are outside the link, so a drag or a test never opens the page. */
+
+.card {
+  min-width: 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  container-type: inline-size;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-left: 8px;
+  border-top: 1px solid var(--border-primary);
+  background: var(--card-bg);
+}
+
+.row:first-child { border-top: none; }
+.row:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+/* Lifted off the list while it moves. */
+.dragging {
+  z-index: 1;
+  border: 1px solid var(--border-secondary);
+  box-shadow: var(--pop-shadow);
+}
+
+.handle {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-tertiary);
+  cursor: grab;
+  /* A finger on the grip drags the row rather than scrolling the page. */
+  touch-action: none;
+}
+
+.handle:hover:not(:disabled) { background: var(--bg-tertiary); color: var(--text-primary); }
+.handle:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.handle:disabled { cursor: default; opacity: 0.4; }
+.dragging .handle { cursor: grabbing; }
+
+.position {
+  flex: 0 0 auto;
+  min-width: 12px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 12px;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  padding: 6px 14px 6px 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover { background: var(--bg-secondary); }
+.link:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon { flex: 0 0 auto; color: var(--text-tertiary); }
+.inUse .icon { color: var(--accent); }
+
+.tag,
+.metered {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.tag {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.metered {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.cell {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace; font-size: 12px; }
+.dim { color: var(--text-tertiary); }
+
+.state {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.since { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+.go { flex: 0 0 auto; margin-right: -6px; color: var(--text-tertiary); }
+
+.action {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 34px;
+  margin-right: 12px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.headCols {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 14px 8px 6px;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.handleSpace { flex: 0 0 26px; }
+.actionSpace { flex: 0 0 auto; min-width: 34px; margin-right: 12px; }
+.stateCol { text-align: right; }
+
+@container (max-width: 720px) {
+  .optional { display: none; }
+  .cols { grid-template-columns: var(--cols-narrow); }
+  .since { display: none; }
+}
+
+@container (max-width: 420px) {
+  .go { display: none; }
+}

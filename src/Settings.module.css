@@ -1,0 +1,118 @@
+/* Settings.tsx: one column of cards, each a title row and its settings. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 860px;
+}
+
+.card {
+  min-width: 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.danger {
+  border-color: color-mix(in srgb, var(--status-error) 35%, var(--card-border));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.title svg { color: var(--text-tertiary); }
+.danger .title svg { color: var(--status-error); }
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.body { padding: 2px 0; }
+.flush { overflow: hidden; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.row + .row { border-top: 1px solid var(--border-primary); }
+
+.open { cursor: pointer; }
+.open:hover:not(:disabled) { background: var(--bg-secondary); }
+.open:disabled { cursor: not-allowed; opacity: 0.55; }
+.open:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+
+.label { color: var(--text-secondary); }
+
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace; font-size: 12px; }
+.none { color: var(--text-tertiary); }
+.chevron { color: var(--text-tertiary); }
+
+/* The control under its label: a text area, a list. */
+.wide { grid-template-columns: minmax(0, 1fr) auto; }
+.wide .value { grid-column: 1 / -1; justify-content: stretch; text-align: left; }
+.wide .value > * { flex: 1 1 100%; }
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-primary);
+}
+
+.body > .foot:first-child { border-top: 0; }
+
+@media (max-width: 560px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row { gap: 2px 12px; }
+  .row:not(.wide) .label { grid-column: 1; font-size: 12px; }
+  .row:not(.wide) .value { grid-column: 1; justify-content: flex-start; text-align: left; }
+  .row .chevron { grid-column: 2; grid-row: 1 / span 2; }
+}

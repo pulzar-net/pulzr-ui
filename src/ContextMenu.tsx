@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { shift, useFloating } from '@floating-ui/react-dom';
-import { ChevronRight, Copy, Pencil, Trash2 } from 'lucide-react';
+import { ChevronRight, Copy, Pencil, Radar, Trash2 } from 'lucide-react';
 import type { IconComponent } from './Tip';
 import styles from './ContextMenu.module.css';
 
@@ -137,6 +137,11 @@ export function copyItem(what: string, value: string, onCopied?: () => void): Me
     separated: true,
     onSelect: () => void navigator.clipboard?.writeText(value).then(() => onCopied?.()),
   };
+}
+
+/** A packet capture on the row's interface (a port): `@pulzr/ui/capture`'s dialog. */
+export function captureItem(onSelect: () => void): MenuItem {
+  return { label: 'Capture Packets', icon: Radar, onSelect };
 }
 
 export function removeItem(onSelect: () => void, label = 'Remove…'): MenuItem {

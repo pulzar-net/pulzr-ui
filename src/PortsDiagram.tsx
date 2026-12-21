@@ -1,5 +1,6 @@
 import type { ConnectorKind, Hardware } from './hardware';
 import { connectorGlyph } from './glyphs';
+import { useContextMenu, type MenuItem } from './ContextMenu';
 import styles from './PortsDiagram.module.css';
 
 /** An Ethernet port as a gateway reports it (pulzr-ports). */
@@ -30,7 +31,7 @@ function speedText(mbps: number | null | undefined) {
  *
  * Give `onSelect` and the jacks become buttons, for a page that edits a
  * port; `selected` and `hovered` mark one, so a table beside it can point
- * at the same port.
+ * at the same port. `menu` is a jack's right-click menu (Capture Packets).
  */
 export default function PortsDiagram({
   hardware,
@@ -40,6 +41,7 @@ export default function PortsDiagram({
   hovered,
   onSelect,
   onHover,
+  menu,
 }: {
   hardware?: Hardware | null;
   /** The live ports. Without them, the hardware's own layout, unlit. */
@@ -49,7 +51,9 @@ export default function PortsDiagram({
   hovered?: string | null;
   onSelect?: (name: string) => void;
   onHover?: (name: string | null) => void;
+  menu?: (port: DiagramPort) => MenuItem[];
 }) {
+  const context = useContextMenu<DiagramPort>((port) => menu?.(port) ?? []);
   // Without live ports the jacks are the case's layout: drawn unlit and with
   // no link word, since nothing has said whether a cable is in.
   const live = ports != null;
@@ -96,18 +100,20 @@ export default function PortsDiagram({
             );
             const link = !live ? null : p.up ? speedText(p.speed) ?? 'link up' : 'no cable';
             const label = [p.label, link, p.role ? ROLE[p.role] : null].filter(Boolean).join(', ');
+            const bind = menu ? context.bind(p) : undefined;
             return onSelect ? (
-              <button key={p.name} type="button" role="listitem" className={cls} aria-label={label} aria-pressed={selected === p.name}
+              <button key={p.name} type="button" role="listitem" className={cls} aria-label={label} aria-pressed={selected === p.name} {...bind}
                 onClick={() => onSelect(p.name)} onMouseEnter={() => onHover?.(p.name)} onMouseLeave={() => onHover?.(null)}
                 onFocus={() => onHover?.(p.name)} onBlur={() => onHover?.(null)}>
                 {body}
               </button>
             ) : (
-              <span key={p.name} role="listitem" className={cls} aria-label={label}>{body}</span>
+              <span key={p.name} role="listitem" className={cls} aria-label={label} {...bind}>{body}</span>
             );
           })}
         </div>
       )}
+      {context.menu}
     </div>
   );
 }

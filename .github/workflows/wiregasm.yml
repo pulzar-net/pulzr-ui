@@ -1,0 +1,62 @@
+# Publishes Wireshark's dissectors as WebAssembly (wiregasm, GPL-2.0-or-later)
+# at https://oss.pulzr.net/pulzr-ui/wiregasm/<major>/ for the capture dialog's
+# worker, which fetches them when a capture opens.
+#
+# Served rather than bundled: wiregasm is a separate GPL program this MIT
+# package talks to, and 22 MB that no console build should carry for a dialog
+# most sessions never open. The consoles' CSPs allow this one path, never a
+# public CDN, which would let anything on it run as script.
+#
+# wiregasm.js is an Emscripten factory in a classic script; the module worker
+# imports it, so it is published as wiregasm.mjs with an export added. The
+# .gz files stay compressed: the worker inflates them itself, as Pages would
+# not send them with Content-Encoding.
+
+name: wiregasm
+on:
+  push:
+    branches: [main]
+    paths: [package-lock.json, .github/workflows/wiregasm.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Lay out the site
+        run: |
+          set -euo pipefail
+          src=node_modules/@goodtools/wiregasm
+          major=$(node -p "require('./$src/package.json').version.split('.')[0]")
+          out="site/wiregasm/${major}"
+          mkdir -p "${out}"
+          { cat "${src}/dist/wiregasm.js"; printf '\nexport default loadWiregasm;\n'; } > "${out}/wiregasm.mjs"
+          cp "${src}/dist/wiregasm.wasm.gz" "${src}/dist/wiregasm.data.gz" "${src}/LICENSE" "${out}/"
+          node -p "require('./$src/package.json').version" > "${out}/VERSION"
+          ls -la "${out}"
+      - name: The module loads
+        run: node --input-type=module -e "const m = await import('./site/wiregasm/' + (await import('fs')).readdirSync('site/wiregasm')[0] + '/wiregasm.mjs'); if (typeof m.default !== 'function') process.exit(1)"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

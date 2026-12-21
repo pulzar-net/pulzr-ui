@@ -55,6 +55,12 @@ other.
 - **Button**, **TextField**, **SelectField**, **CheckboxField**,
   **Segmented**, **Notice**, **Spinner**: the controls the shared parts are
   built from.
+- **CaptureDialog** (`@pulzr/ui/capture`), **captureItem**: a packet capture
+  run from a port's menu. tcpdump on the gateway streams into a worker that
+  dissects it with Wireshark (wiregasm, fetched from
+  `oss.pulzr.net/pulzr-ui/wiregasm/`, never bundled) and saves pcapng. The
+  console gives it a `CaptureTransport`: start, stop, its interfaces.
+  `PortsDiagram`'s `menu` puts it on a jack.
 - **SettingsList**, **SettingsCard**, **SettingsRow**, **SettingsActions**:
   a settings page as a column of cards, a row per setting, the complex ones
   a row that opens their dialog or page.

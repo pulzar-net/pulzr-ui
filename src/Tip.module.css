@@ -34,6 +34,37 @@
   box-shadow: 0 0 0 2px var(--border-focus);
 }
 
+/* An action as obvious as its icon: a square the height of a small control. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.action:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--border-focus);
+}
+
+.action:disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
 .ok { color: var(--status-success); }
 .warn { color: var(--status-warning); }
 .bad { color: var(--status-error); }

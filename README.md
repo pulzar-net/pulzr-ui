@@ -39,7 +39,8 @@ other.
   any host that does not load `tokens.css`.
 - **Tip**, **IconHint**, **InfoTip**: detail on hover, focus or a tap. An
   IconHint is an icon in place of an obvious word (a lock for Reserved),
-  the word its tooltip and accessible name.
+  the word its tooltip and accessible name; with `onClick`, a button for an
+  action as obvious as its icon (sign out, edit).
 - **ContextMenu**, **useContextMenu**: the right-click menu (a held finger on
   touch), its items in one order everywhere: open, rename, the row's own,
   copy, then the destructive one. `openItem`, `renameItem`, `copyItem` and

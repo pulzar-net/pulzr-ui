@@ -101,10 +101,13 @@ export function Tip({ tip, children, className, placement = 'bottom-start', wide
  * a lock for a reserved address, a cloud for a forward Pulzr opened. The word
  * is its tooltip and its accessible name, so nothing is lost but the line.
  *
+ * With `onClick` it is a button for an action as obvious as its icon (sign
+ * out, edit, copy), named by the same tooltip.
+ *
  * `tone` colors the glyph by what it means; without one it is the quiet grey
  * of secondary text, which is right for a fact rather than a state.
  */
-export function IconHint({ icon: Icon, label, tip, tone, size = 13, placement = 'top' }: {
+export function IconHint({ icon: Icon, label, tip, tone, size = 13, placement = 'top', onClick, disabled }: {
   icon: IconComponent;
   /** What the icon stands for: its name for a screen reader, and its tip. */
   label: string;
@@ -113,14 +116,23 @@ export function IconHint({ icon: Icon, label, tip, tone, size = 13, placement = 
   tone?: 'ok' | 'warn' | 'bad' | 'info' | 'accent';
   size?: number;
   placement?: Placement;
+  onClick?: () => void;
+  disabled?: boolean;
 }) {
   const t = useTip(placement);
+  const className = `${onClick ? styles.action : styles.hint} ${tone ? styles[tone] : ''}`;
   return (
     <>
-      <span {...t.trigger} role="img" aria-label={label} tabIndex={0}
-            className={`${styles.hint} ${tone ? styles[tone] : ''}`}>
-        <Icon size={size} strokeWidth={2} />
-      </span>
+      {onClick ? (
+        <button type="button" {...t.trigger} aria-label={label} className={className} disabled={disabled}
+                onClick={(event) => { event.stopPropagation(); onClick(); }}>
+          <Icon size={size} strokeWidth={2} />
+        </button>
+      ) : (
+        <span {...t.trigger} role="img" aria-label={label} tabIndex={0} className={className}>
+          <Icon size={size} strokeWidth={2} />
+        </span>
+      )}
       {t.open && <Bubble id={t.id} tip={tip ?? label} setFloating={t.floating} style={t.floatingStyles} />}
     </>
   );

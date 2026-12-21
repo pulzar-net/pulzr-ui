@@ -11,7 +11,7 @@ import {
   ApDialog, RadioDialog, RemoveApDialog, RemoveUplinkDialog, UplinkDialog, type ApTarget,
 } from './RadioDialogs';
 import {
-  BAND_NAMES, REACH_WARNING, channelText, explain, joiningIface, radioName, radioRole, securityLabel, signalBars,
+  BAND_NAMES, REACH_WARNING, ROLE_NAMES, channelText, explain, joiningIface, radioName, radioRole, securityLabel, signalBars,
   type Radio, type RadioClient, type RadioInterface, type RadiosStatus, type UplinkReach, type WifiFailureInfo,
 } from './model';
 import styles from './Wifi.module.css';
@@ -269,10 +269,6 @@ function stationReach(status: RadiosStatus, iface: RadioInterface, reach?: (ifac
   const station = status.uplinks.find((u) => iface.networks.some((n) => n.id === u.iface));
   return station ? reach(station.iface) : undefined;
 }
-
-const ROLE_NAMES: Record<RadioInterface['role'], string> = {
-  uplink: 'Uplink', ap: 'Access Point', client: 'Client', mesh: 'Mesh', monitor: 'Monitor', adhoc: 'Ad Hoc', other: 'Other',
-};
 
 function InterfaceRow({
   iface, radio, editable, joining, reach, failure, ClientName, signIn, onEdit, onRemove, onChangeNetwork, onDisconnect,

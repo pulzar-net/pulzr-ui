@@ -150,6 +150,11 @@ export function joiningIface(status: RadiosStatus, iface: RadioInterface): boole
 
 export const BAND_NAMES: Record<Band, string> = { '2g': '2.4 GHz', '5g': '5 GHz', '6g': '6 GHz', '60g': '60 GHz' };
 
+/** What an interface on a radio does, as a label. */
+export const ROLE_NAMES: Record<RadioInterface['role'], string> = {
+  uplink: 'Uplink', ap: 'Access Point', client: 'Client', mesh: 'Mesh', monitor: 'Monitor', adhoc: 'Ad Hoc', other: 'Other',
+};
+
 export const SECURITY_LABELS: Record<ApSecurity, string> = {
   psk2: 'WPA2',
   'sae-mixed': 'WPA2/WPA3',

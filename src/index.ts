@@ -14,9 +14,10 @@ export { paletteVars, type HostPalette } from './palette';
 export { TopologyNode, topologyNodeSize } from './TopologyNode';
 export { bandName, portName, interfaceNames, linkRate, type Band, type InterfaceKind, type Nameable } from './interfaces';
 export { CLIENT_ACTIVE_SECONDS, clientActive, type ClientPresence } from './clients';
-export { Tip, IconHint, InfoTip, type IconComponent } from './Tip';
+export { Tip, IconHint, InfoTip, CopyHint, type IconComponent } from './Tip';
 export {
   ContextMenu, useContextMenu, openItem, renameItem, copyItem, removeItem, type MenuItem, type MenuAnchor,
 } from './ContextMenu';
 export { Dialog, type DialogWidth } from './Dialog';
 export { StepPage, StepCode, StepQr, StepLink, type StepState } from './StepPage';
+export { Switch } from './Switch';

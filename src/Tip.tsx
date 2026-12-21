@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Check, Copy } from 'lucide-react';
 import { autoUpdate, flip, offset, shift, useFloating, type Placement } from '@floating-ui/react-dom';
 import styles from './Tip.module.css';
 
@@ -156,5 +157,32 @@ export function InfoTip({ children, label = 'More' }: { children: ReactNode; lab
       </button>
       {t.open && <Bubble id={t.id} tip={children} setFloating={t.floating} style={t.floatingStyles} />}
     </>
+  );
+}
+
+/**
+ * Copy a value, as an icon that answers with a check: a key, a code, an
+ * address that is pasted somewhere, never typed. `label` names what is
+ * copied ("Copy Public Key"); `onCopied` is the host's acknowledgement, if it
+ * wants one beyond the check.
+ */
+export function CopyHint({ value, label = 'Copy', size = 14, onCopied }: {
+  value: string;
+  label?: string;
+  size?: number;
+  onCopied?: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  // No clipboard on a page the browser does not trust (plain HTTP on a
+  // gateway's address): the value is still there to select.
+  if (typeof navigator === 'undefined' || !navigator.clipboard) return null;
+  return (
+    <IconHint icon={copied ? Check : Copy} label={copied ? 'Copied' : label} size={size}
+              onClick={() => void navigator.clipboard.writeText(value).then(() => { setCopied(true); onCopied?.(); })} />
   );
 }

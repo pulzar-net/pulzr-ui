@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from 'react';
-import { createPortal } from 'react-dom';
 import { shift, useFloating } from '@floating-ui/react-dom';
 import { ChevronRight, Copy, Pencil, Radar, Trash2 } from 'lucide-react';
 import type { IconComponent } from './Tip';
 import styles from './ContextMenu.module.css';
+import { toBody } from './portal';
 
 /**
  * A right-click menu, at the cursor.
@@ -86,7 +86,7 @@ export function ContextMenu({ at, items, onClose }: {
 
   if (items.length === 0) return null;
 
-  return createPortal(
+  return toBody(
     <div
       ref={(node) => {
         ref.current = node;
@@ -116,7 +116,6 @@ export function ContextMenu({ at, items, onClose }: {
         );
       })}
     </div>,
-    document.body,
   );
 }
 

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { Check, Copy } from 'lucide-react';
 import { autoUpdate, flip, offset, shift, useFloating, type Placement } from '@floating-ui/react-dom';
 import styles from './Tip.module.css';
+import { toBody } from './portal';
 
 /** A lucide icon, or anything drawn the same way. */
 export type IconComponent = ComponentType<{
@@ -70,11 +70,10 @@ function Bubble({ id, tip, wide, setFloating, style }: {
   style: CSSProperties;
 }) {
   // Portalled: a card or a table that clips its overflow does not clip it.
-  return createPortal(
+  return toBody(
     <div ref={setFloating} id={id} role="tooltip" className={`${styles.tip} ${wide ? styles.wide : ''}`} style={style}>
       {tip}
     </div>,
-    document.body,
   );
 }
 

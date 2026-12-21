@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import styles from './Dialog.module.css';
+import { toBody } from './portal';
 
 /**
  * The consoles' one dialog.
@@ -105,7 +105,7 @@ function Panel({ title, onClose, actions, footer, width, flush, dark, dismissibl
     };
   }, []);
 
-  return createPortal(
+  return toBody(
     <div className={styles.backdrop} onMouseDown={dismissible ? onClose : undefined}>
       <div
         ref={panel}
@@ -136,6 +136,5 @@ function Panel({ title, onClose, actions, footer, width, flush, dark, dismissibl
         {footer && <footer className={styles.footer}>{footer}</footer>}
       </div>
     </div>,
-    document.body,
   );
 }

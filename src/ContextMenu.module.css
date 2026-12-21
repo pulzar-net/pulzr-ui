@@ -1,0 +1,51 @@
+.menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-sm, 5px);
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+}
+
+.item:disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.danger {
+  color: var(--status-error);
+}
+
+.separated {
+  margin-top: 4px;
+  border-top: 1px solid var(--border-primary);
+  padding-top: 8px;
+  border-radius: 0;
+}
+
+/* Keeps labels aligned when only some items carry an icon. */
+.gap {
+  width: 14px;
+}

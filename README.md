@@ -37,6 +37,18 @@ other.
   the ones heard from in the last hour, unless a person ignored one.
 - **paletteVars**: the tokens from a host's theme, for a dashboard panel or
   any host that does not load `tokens.css`.
+- **Tip**, **IconHint**, **InfoTip**: detail on hover, focus or a tap. An
+  IconHint is an icon in place of an obvious word (a lock for Reserved),
+  the word its tooltip and accessible name.
+- **ContextMenu**, **useContextMenu**: the right-click menu (a held finger on
+  touch), its items in one order everywhere: open, rename, the row's own,
+  copy, then the destructive one. `openItem`, `renameItem`, `copyItem` and
+  `removeItem` build the fixed ones.
+- **Dialog**: the one dialog. Escape and the backdrop close it, stacked
+  dialogs close one at a time, the page behind is locked.
+- **StepPage**, **StepCode**, **StepQr**, **StepLink**: the one page every
+  step from the Pulzr site to a gateway's console is drawn on (sign in,
+  claim, adopt, hand off), each step its own words.
 
 The package names no hardware. Whoever supports a device describes it as a
 `Hardware` (its form, antennas, connectors, Ethernet ports and photo with its
@@ -57,7 +69,7 @@ import '@pulzr/ui/tokens.css';
 ```
 
 ```tsx
-import { ChannelScale, DeviceImage, IndicatorGrid, PortsDiagram, Property, PropertyGrid, RadioIcon, StatusDot } from '@pulzr/ui';
+import { ChannelScale, DeviceImage, IconHint, IndicatorGrid, PortsDiagram, Property, PropertyGrid, RadioIcon, StatusDot } from '@pulzr/ui';
 
 <StatusDot tone="ok" live>Online</StatusDot>
 <PropertyGrid><Property label="Firmware" mono>0.4.0</Property></PropertyGrid>
@@ -66,7 +78,11 @@ import { ChannelScale, DeviceImage, IndicatorGrid, PortsDiagram, Property, Prope
 <RadioIcon radio="lorawan" />
 <DeviceImage hardware={hardware} size="lg" />
 <PortsDiagram hardware={hardware} ports={ports} active={{ lora: true, lte: true }} />
+<span className="mono">{ip}</span> <IconHint icon={Lock} label="Reserved" />
 ```
+
+The interaction parts take `lucide-react` icons (a peer dependency) and
+position with `@floating-ui/react-dom`.
 
 With Vite, keep it out of dependency pre-bundling so its CSS modules and
 images go through the normal pipeline:

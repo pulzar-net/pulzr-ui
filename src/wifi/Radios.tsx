@@ -38,6 +38,8 @@ export function Radios({
   reach,
   failure,
   ClientName,
+  open,
+  onOpen,
   onSent,
 }: {
   backend: WifiBackend;
@@ -50,10 +52,17 @@ export function Radios({
   failure?: WifiFailureInfo | null;
   /** A client's name or maker, linked to its page where the host has one. */
   ClientName?: ComponentType<{ mac: string }>;
+  /** The radio whose settings are open, where the host opens them too (a
+   *  diagram of the gateway); left out, the page keeps it. */
+  open?: string | null;
+  onOpen?: (radio: string | null) => void;
   /** A change was made: read again, and watch it settle. */
   onSent: () => void;
 }) {
-  const [settings, setSettings] = useState<Radio | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
+  const settingsId = open !== undefined ? open : opened;
+  const setSettings = (radio: Radio | null) => (onOpen ?? setOpened)(radio?.id ?? null);
+  const settings = status.radios.find((r) => r.id === settingsId) ?? null;
   const [ap, setAp] = useState<ApTarget | null>(null);
   const [removingAp, setRemovingAp] = useState<RadioInterface | null>(null);
   const [removingUplink, setRemovingUplink] = useState<RadioInterface | null>(null);

@@ -106,7 +106,16 @@ function Panel({ title, onClose, actions, footer, width, flush, dark, dismissibl
   }, []);
 
   return toBody(
-    <div className={styles.backdrop} onMouseDown={dismissible ? onClose : undefined}>
+    <div
+      className={styles.backdrop}
+      onMouseDown={dismissible ? onClose : undefined}
+      // In the body, but React passes its events up the tree it was opened
+      // from: a dialog opened from a table row would click and right-click
+      // that row too. Keys are left to bubble, for Escape on the document.
+      onClick={(event) => event.stopPropagation()}
+      onContextMenu={(event) => event.stopPropagation()}
+      onTouchStart={(event) => event.stopPropagation()}
+    >
       <div
         ref={panel}
         tabIndex={-1}

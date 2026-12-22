@@ -95,6 +95,17 @@ export function ContextMenu({ at, items, onClose }: {
       className={styles.menu}
       role="menu"
       style={{ ...floatingStyles, visibility: isPositioned ? undefined : 'hidden' }}
+      // In the body, but React passes its events up the tree it was opened
+      // from: a menu opened in a table row that opens its own menu on a
+      // click re-opened that one under the dialog an item had just opened.
+      // (pointerdown is left to bubble: other menus close on it.)
+      onClick={(event) => event.stopPropagation()}
+      onMouseDown={(event) => event.stopPropagation()}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+      onTouchStart={(event) => event.stopPropagation()}
     >
       {items.map((item, index) => {
         const Icon = item.icon;

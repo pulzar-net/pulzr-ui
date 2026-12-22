@@ -1,6 +1,6 @@
 {
   "name": "@pulzr/ui",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "The Pulzr consoles' design language: tokens, status, radio icons, device images, the ports diagram, the topology node, the data parts (property grid, channel scale, indicators, state timeline, item list, tiles), the interaction parts (tooltips and icon hints, the right-click menu, the dialog, the step page, the controls), the settings cards, the uplink order, the Wi-Fi radios with their join wizard, and the packet capture, shared by the Pulzr Cloud console and the PulzrOS gateway console. Shipped as source; consumers compile it.",
   "license": "MIT",
   "author": "Pulzar LLC",

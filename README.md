@@ -66,6 +66,10 @@ other.
   a row that opens their dialog or page.
 - **UplinkOrder**: the uplinks in the order they are tried, dragged (or
   moved from the keyboard) into a new one; the one in use marked.
+- **LoraCard**: the head of a gateway's LoRaWAN page. The region plan as a
+  fact with where it came from (the card's factory record, the country of
+  its position), a choice only where the band and country leave more than
+  one plan, and how uplinks are delivered (cellular, holding).
 - **`@pulzr/ui/wifi`**: a gateway's Wi-Fi radios, a card each, each an
   access point or an uplink; the join wizard (scan, credentials, the 802.1X
   server's certificate, the outcome); the radio, network and uplink dialogs.

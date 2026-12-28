@@ -3,7 +3,7 @@ import { Theme } from '@astryxdesign/core/theme';
 import { LayerProvider } from '@astryxdesign/core/Layer';
 import { LinkProvider, type LinkComponentType } from '@astryxdesign/core/Link';
 import { pulzrTheme } from './theme';
-import { ToastBridge } from './toast';
+import { ToastBridge } from './ToastBridge';
 
 /**
  * Around a console's whole tree: the Pulzr theme for every Astryx part, the

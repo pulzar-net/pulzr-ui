@@ -30,6 +30,7 @@
     ".": "./src/index.ts",
     "./wifi": "./src/wifi/index.ts",
     "./capture": "./src/capture/index.ts",
+    "./toast": "./src/astryx/toast.ts",
     "./tokens.css": "./src/tokens.css",
     "./package.json": "./package.json"
   },

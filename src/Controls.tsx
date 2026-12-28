@@ -1,24 +1,31 @@
-import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
+import type { ButtonHTMLAttributes, ChangeEvent, InputHTMLAttributes, ReactNode } from 'react';
+import { Button as AstryxButton } from '@astryxdesign/core/Button';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Selector } from '@astryxdesign/core/Selector';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Spinner as AstryxSpinner } from '@astryxdesign/core/Spinner';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import type { IconComponent } from './Tip';
 import styles from './Controls.module.css';
 
 /**
  * The controls the shared parts are built from (the Wi-Fi wizard, the
- * settings cards), drawn from the tokens so they look the same in the
- * gateway's console and the cloud's.
+ * settings cards), on Astryx's, so they look and behave the same in the
+ * gateway's console and the cloud's. The props are the ones the parts
+ * already pass; each maps onto Astryx's own.
  */
 
 export type ButtonVariant = 'default' | 'primary' | 'danger' | 'quiet';
+const BUTTON_VARIANT = { default: 'secondary', primary: 'primary', danger: 'destructive', quiet: 'ghost' } as const;
 
 /**
- * `primary` is the one thing the screen is for; `danger` is outlined, so a
- * destructive action is aimed at rather than hit by habit; `quiet` is the
- * third action beside two others. `loading` disables it and spins: a submit
- * that can be pressed twice will be.
+ * `primary` is the one thing the screen is for; `danger` is the destructive
+ * one; `quiet` is the third action beside two others. `loading` spins and
+ * blocks a second press: a submit that can be pressed twice will be.
  */
-export function Button({ variant = 'default', size, loading, icon: Icon, children, className, ...rest }:
-  ButtonHTMLAttributes<HTMLButtonElement> & {
+export function Button({ variant = 'default', size, loading, icon: Icon, children, disabled, type, title, ...rest }:
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color'> & {
     variant?: ButtonVariant;
     /** Fits a table row at the row's own height. */
     size?: 'row';
@@ -26,39 +33,61 @@ export function Button({ variant = 'default', size, loading, icon: Icon, childre
     icon?: IconComponent;
     children?: ReactNode;
   }) {
+  const label = typeof children === 'string' ? children : (rest['aria-label'] ?? title ?? '');
   return (
-    <button
-      type="button"
+    <AstryxButton
       {...rest}
-      className={[styles.button, variant === 'default' ? '' : styles[variant], size === 'row' ? styles.row : '', className ?? '']
-        .filter(Boolean).join(' ')}
-      disabled={rest.disabled || loading}
+      label={label}
+      variant={BUTTON_VARIANT[variant]}
+      size={size === 'row' ? 'sm' : 'md'}
+      isLoading={loading}
+      isDisabled={disabled}
+      type={type === 'submit' || type === 'reset' ? type : 'button'}
+      tooltip={title}
+      icon={Icon ? <Icon size={size === 'row' ? 13 : 14} strokeWidth={2} aria-hidden /> : undefined}
     >
-      {loading ? <span className={styles.busy} aria-hidden /> : Icon && <Icon size={size === 'row' ? 13 : 14} strokeWidth={2} aria-hidden />}
-      {children}
-    </button>
+      {typeof children === 'string' ? undefined : children}
+    </AstryxButton>
   );
 }
 
-function Labeled({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
-  return (
-    <div className={styles.field}>
-      <label className={styles.label} htmlFor={htmlFor}>{label}</label>
-      {children}
-    </div>
-  );
-}
+type TextType = 'text' | 'password' | 'email' | 'search' | 'tel' | 'url';
+const TEXT_TYPES: readonly string[] = ['text', 'password', 'email', 'search', 'tel', 'url'];
 
-export function TextField({ label, mono, ...rest }: InputHTMLAttributes<HTMLInputElement> & {
+export function TextField({
+  label, mono, value, onChange, type, maxLength, disabled, readOnly, autoFocus, spellCheck, inputMode, name,
+  placeholder, autoComplete, 'aria-invalid': invalid, title, onKeyDown, onBlur, onFocus,
+}: InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   /** Read a character at a time, or copied by hand off a screen. */
   mono?: boolean;
 }) {
-  const id = useId();
+  const numeric = type === 'number';
   return (
-    <Labeled label={label} htmlFor={id}>
-      <input id={id} {...rest} className={`${styles.input} ${mono ? styles.mono : ''}`} />
-    </Labeled>
+    <TextInput
+      label={label}
+      value={value === undefined || value === null ? '' : String(value)}
+      onChange={(next: string, event: ChangeEvent<HTMLInputElement>) => {
+        if (maxLength !== undefined && next.length > maxLength) return;
+        onChange?.(event);
+      }}
+      type={type && TEXT_TYPES.includes(type) ? (type as TextType) : 'text'}
+      inputMode={numeric ? 'decimal' : inputMode}
+      isDisabled={disabled}
+      isReadOnly={readOnly}
+      hasAutoFocus={autoFocus}
+      hasSpellCheck={spellCheck === undefined ? undefined : spellCheck === true || spellCheck === 'true'}
+      htmlName={name}
+      placeholder={placeholder}
+      autoComplete={autoComplete}
+      labelTooltip={title}
+      status={invalid === true || invalid === 'true' ? { type: 'error' } : undefined}
+      onKeyDown={onKeyDown}
+      onBlur={onBlur}
+      onFocus={onFocus}
+      width="100%"
+      controlClassName={mono ? styles.mono : undefined}
+    />
   );
 }
 
@@ -68,7 +97,6 @@ export interface FieldOption<V extends string> {
   disabled?: boolean;
 }
 
-/** The platform's own list: on a phone, its own picker. */
 export function SelectField<V extends string = string>({ label, value, onChange, options, disabled }: {
   label: string;
   value: V;
@@ -76,26 +104,28 @@ export function SelectField<V extends string = string>({ label, value, onChange,
   options: FieldOption<V>[];
   disabled?: boolean;
 }) {
-  const id = useId();
   return (
-    <Labeled label={label} htmlFor={id}>
-      <select id={id} className={`${styles.input} ${styles.select}`} value={value} disabled={disabled}
-              onChange={(event) => onChange(event.target.value as V)}>
-        {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
-      </select>
-    </Labeled>
+    <Selector
+      label={label}
+      value={value}
+      onChange={(next: string) => onChange(next as V)}
+      options={options.map((o) => ({ value: o.value, label: o.label, disabled: o.disabled }))}
+      isDisabled={disabled}
+      width="100%"
+    />
   );
 }
 
-export function CheckboxField({ label, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
-  const id = useId();
+export function CheckboxField({ label, checked, onChange, disabled, name }:
+  InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
-    <div className={styles.field}>
-      <label className={styles.check} htmlFor={id}>
-        <input id={id} type="checkbox" {...rest} />
-        <span>{label}</span>
-      </label>
-    </div>
+    <CheckboxInput
+      label={label}
+      value={!!checked}
+      onChange={(_next: boolean, event: ChangeEvent<HTMLInputElement>) => onChange?.(event)}
+      isDisabled={disabled}
+      htmlName={name}
+    />
   );
 }
 
@@ -105,15 +135,15 @@ export function FieldRow({ children }: { children: ReactNode }) {
 }
 
 export type NoticeTone = 'info' | 'success' | 'warning' | 'error';
-const NOTICE_ICON = { info: Info, success: CheckCircle2, warning: AlertTriangle, error: XCircle } as const;
 
-/** The gateway's state now, in a sentence: an icon as well as a color. */
+/**
+ * The gateway's state now, in a sentence: Astryx's banner, an icon as well
+ * as a color. The sentence is the banner's title; there is no heading over it.
+ */
 export function Notice({ tone = 'info', children }: { tone?: NoticeTone; children: ReactNode }) {
-  const Icon = NOTICE_ICON[tone];
   return (
-    <div className={`${styles.notice} ${styles[tone]}`} role={tone === 'error' ? 'alert' : undefined}>
-      <Icon size={15} strokeWidth={1.9} className={styles.noticeIcon} aria-hidden />
-      <div>{children}</div>
+    <div role={tone === 'error' ? 'alert' : undefined}>
+      <Banner status={tone} title={children} container="card" />
     </div>
   );
 }
@@ -121,9 +151,8 @@ export function Notice({ tone = 'info', children }: { tone?: NoticeTone; childre
 /** Waiting, in the middle of what it is waiting to fill. */
 export function Spinner({ label }: { label?: string }) {
   return (
-    <div className={styles.waiting} role="status">
-      <span className={styles.spinner} aria-hidden />
-      {label && <span>{label}</span>}
+    <div className={styles.waiting}>
+      <AstryxSpinner size="md" label={label} aria-label={label ?? 'Loading'} />
     </div>
   );
 }
@@ -132,7 +161,7 @@ export interface SegmentedOption<V extends string | number> {
   value: V;
   label: string;
   disabled?: boolean;
-  /** Why it cannot be chosen, as a tooltip. */
+  /** Why it cannot be chosen. Not drawn: Astryx's segments take no tooltip. */
   title?: string;
 }
 
@@ -145,21 +174,20 @@ export function Segmented<V extends string | number>({ value, options, onChange,
   'aria-label': string;
 }) {
   return (
-    <div className={styles.segmented} role="group" aria-label={ariaLabel}>
+    <SegmentedControl
+      label={ariaLabel}
+      value={String(value)}
+      isDisabled={disabled}
+      onChange={(next: string) => {
+        const option = options.find((o) => String(o.value) === next);
+        if (option && option.value !== value) onChange(option.value);
+      }}
+    >
       {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className={option.value === value ? styles.on : undefined}
-          aria-pressed={option.value === value}
-          disabled={disabled || option.disabled}
-          title={option.title}
-          onClick={() => option.value !== value && onChange(option.value)}
-        >
-          {option.label}
-        </button>
+        <SegmentedControlItem key={String(option.value)} value={String(option.value)} label={option.label}
+                              isDisabled={option.disabled} />
       ))}
-    </div>
+    </SegmentedControl>
   );
 }
 

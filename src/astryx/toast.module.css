@@ -1,0 +1,22 @@
+.body {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.body > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.description {
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+.success { color: var(--status-success); }
+.info { color: var(--status-info); }
+.warning { color: var(--status-warning); }
+.error { color: var(--status-error); }

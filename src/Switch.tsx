@@ -1,10 +1,11 @@
-import styles from './Switch.module.css';
+import { Switch as AstryxSwitch } from '@astryxdesign/core/Switch';
 
 /**
- * On or off, applied the moment it is flipped: a forward, a protection. A
- * checkbox underneath (role="switch"), so a keyboard and a screen reader get
- * the browser's own; `aria-label` names what it switches, since a table row
- * or a card's corner has no label beside it.
+ * On or off, applied the moment it is flipped: a forward, a protection.
+ * Astryx's switch (a checkbox with role="switch" underneath), its label
+ * hidden: `aria-label` names what it switches, since a table row or a card's
+ * corner has no label beside it. A click on it stays on it, so the row it
+ * sits in does not open as well.
  */
 export function Switch({ checked, onChange, disabled, 'aria-label': ariaLabel }: {
   checked: boolean;
@@ -13,15 +14,9 @@ export function Switch({ checked, onChange, disabled, 'aria-label': ariaLabel }:
   'aria-label': string;
 }) {
   return (
-    <input
-      type="checkbox"
-      role="switch"
-      className={styles.switch}
-      checked={checked}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      onChange={(event) => onChange(event.target.checked)}
-      onClick={(event) => event.stopPropagation()}
-    />
+    <span onClick={(event) => event.stopPropagation()} style={{ display: 'inline-flex' }}>
+      <AstryxSwitch label={ariaLabel} isLabelHidden value={checked} isDisabled={disabled} size="sm"
+                    onChange={(next) => onChange(next)} />
+    </span>
   );
 }

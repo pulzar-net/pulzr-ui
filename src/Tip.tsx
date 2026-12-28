@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { autoUpdate, flip, offset, shift, useFloating, type Placement } from '@floating-ui/react-dom';
+import { Tooltip } from '@astryxdesign/core/Tooltip';
 import styles from './Tip.module.css';
-import { toBody } from './portal';
 
 /** A lucide icon, or anything drawn the same way. */
 export type IconComponent = ComponentType<{
@@ -12,68 +11,35 @@ export type IconComponent = ComponentType<{
   'aria-hidden'?: boolean | 'true' | 'false';
 }>;
 
+export type Placement =
+  | 'top' | 'top-start' | 'top-end'
+  | 'bottom' | 'bottom-start' | 'bottom-end'
+  | 'left' | 'left-start' | 'left-end'
+  | 'right' | 'right-start' | 'right-end';
+
+const SIDE = { top: 'above', bottom: 'below', left: 'start', right: 'end' } as const;
+
 /**
- * Open on hover or focus, and on a tap: a touch screen has no hover, and a
- * tip that only a mouse reaches hid the word an icon stands for from every
- * phone. A tap elsewhere closes it.
+ * Astryx's tooltip, which opens on hover, focus and a tap (a touch screen
+ * has no hover, and a tip only a mouse reaches hid the word an icon stands
+ * for from every phone), sits in the top layer above any dialog, and wires
+ * aria-describedby. Our placements, which the consoles already pass, are
+ * floating-ui's; this reads them as Astryx's side and alignment.
  */
-function useTip(placement: Placement) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  const anchor = useRef<HTMLElement | null>(null);
-  const { refs, floatingStyles } = useFloating({
-    open,
-    placement,
-    whileElementsMounted: autoUpdate,
-    middleware: [offset(6), flip(), shift({ padding: 8 })],
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (event: PointerEvent) => {
-      if (!anchor.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
-  }, [open]);
-
-  // Stable: a new callback each render detaches and reattaches the anchor,
-  // and floating-ui answers each with a render of its own.
-  const setReference = refs.setReference;
-  const ref = useCallback((node: HTMLElement | null) => {
-    anchor.current = node;
-    setReference(node);
-  }, [setReference]);
-
-  const trigger = {
-    ref,
-    'aria-describedby': open ? id : undefined,
-    onMouseEnter: () => setOpen(true),
-    onMouseLeave: () => setOpen(false),
-    onFocus: () => setOpen(true),
-    onBlur: () => setOpen(false),
-    onPointerUp: (event: { pointerType: string }) => {
-      if (event.pointerType === 'touch') setOpen((was) => !was);
-    },
-    onKeyDown: (event: { key: string }) => {
-      if (event.key === 'Escape') setOpen(false);
-    },
-  };
-  return { open, id, trigger, floating: refs.setFloating, floatingStyles };
-}
-
-function Bubble({ id, tip, wide, setFloating, style }: {
-  id: string;
+function Bubble({ tip, placement, wide, tap, children }: {
   tip: ReactNode;
+  placement: Placement;
   wide?: boolean;
-  setFloating: (node: HTMLElement | null) => void;
-  style: CSSProperties;
+  /** Open on a tap though the trigger is a button: one with nothing else to do. */
+  tap?: boolean;
+  children: ReactElement;
 }) {
-  // Portalled: a card or a table that clips its overflow does not clip it.
-  return toBody(
-    <div ref={setFloating} id={id} role="tooltip" className={`${styles.tip} ${wide ? styles.wide : ''}`} style={style}>
-      {tip}
-    </div>,
+  const [side, align] = placement.split('-') as [keyof typeof SIDE, 'start' | 'end' | undefined];
+  return (
+    <Tooltip content={<span className={styles.tip}>{tip}</span>} placement={SIDE[side]} alignment={align ?? 'center'}
+             maxWidth={wide ? 520 : 280} touchTrigger={tap ? 'tap' : 'auto'}>
+      {children}
+    </Tooltip>
   );
 }
 
@@ -91,13 +57,11 @@ export function Tip({ tip, children, className, placement = 'bottom-start', wide
   /** Room for a log line or two rather than a phrase. */
   wide?: boolean;
 }) {
-  const t = useTip(placement);
   if (tip === null || tip === undefined || tip === false || tip === '') return <span className={className}>{children}</span>;
   return (
-    <>
-      <span {...t.trigger} className={className} tabIndex={0}>{children}</span>
-      {t.open && <Bubble id={t.id} tip={tip} wide={wide} setFloating={t.floating} style={t.floatingStyles} />}
-    </>
+    <Bubble tip={tip} placement={placement} wide={wide}>
+      <span className={className} tabIndex={0}>{children}</span>
+    </Bubble>
   );
 }
 
@@ -124,22 +88,20 @@ export function IconHint({ icon: Icon, label, tip, tone, size = 13, placement = 
   onClick?: () => void;
   disabled?: boolean;
 }) {
-  const t = useTip(placement);
   const className = `${onClick ? styles.action : styles.hint} ${tone ? styles[tone] : ''}`;
   return (
-    <>
+    <Bubble tip={tip ?? label} placement={placement}>
       {onClick ? (
-        <button type="button" {...t.trigger} aria-label={label} className={className} disabled={disabled}
+        <button type="button" aria-label={label} className={className} disabled={disabled}
                 onClick={(event) => { event.stopPropagation(); onClick(); }}>
           <Icon size={size} strokeWidth={2} />
         </button>
       ) : (
-        <span {...t.trigger} role="img" aria-label={label} tabIndex={0} className={className}>
+        <span role="img" aria-label={label} tabIndex={0} className={className}>
           <Icon size={size} strokeWidth={2} />
         </span>
       )}
-      {t.open && <Bubble id={t.id} tip={tip ?? label} setFloating={t.floating} style={t.floatingStyles} />}
-    </>
+    </Bubble>
   );
 }
 
@@ -149,18 +111,16 @@ export function IconHint({ icon: Icon, label, tip, tone, size = 13, placement = 
  * those was a second line on every row.
  */
 export function InfoTip({ children, label = 'More' }: { children: ReactNode; label?: string }) {
-  const t = useTip('top-start');
   return (
-    <>
-      <button type="button" {...t.trigger} className={styles.trigger} aria-label={label}>
+    <Bubble tip={children} placement="top-start" tap>
+      <button type="button" className={styles.trigger} aria-label={label}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10" />
           <path d="M12 16v-4M12 8h.01" />
         </svg>
       </button>
-      {t.open && <Bubble id={t.id} tip={children} setFloating={t.floating} style={t.floatingStyles} />}
-    </>
+    </Bubble>
   );
 }
 

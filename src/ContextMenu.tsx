@@ -4,6 +4,7 @@ import { ChevronRight, Copy, Pencil, Radar, Trash2 } from 'lucide-react';
 import type { IconComponent } from './Tip';
 import styles from './ContextMenu.module.css';
 import { toBody } from './portal';
+import { useTopLayer } from './topLayer';
 
 /**
  * A right-click menu, at the cursor.
@@ -84,14 +85,17 @@ export function ContextMenu({ at, items, onClose }: {
     };
   }, [onClose]);
 
+  const setFloating = refs.setFloating;
+  const lift = useTopLayer<HTMLDivElement>(useCallback((node: HTMLDivElement | null) => {
+    ref.current = node;
+    setFloating(node);
+  }, [setFloating]));
+
   if (items.length === 0) return null;
 
   return toBody(
     <div
-      ref={(node) => {
-        ref.current = node;
-        refs.setFloating(node);
-      }}
+      ref={lift}
       className={styles.menu}
       role="menu"
       style={{ ...floatingStyles, visibility: isPositioned ? undefined : 'hidden' }}

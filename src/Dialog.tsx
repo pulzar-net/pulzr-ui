@@ -1,24 +1,25 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Dialog as AstryxDialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout';
 import styles from './Dialog.module.css';
 import { toBody } from './portal';
 
 /**
- * The consoles' one dialog.
+ * The consoles' one dialog, on Astryx's: the browser's own <dialog>, so focus
+ * is trapped, the page behind is inert, Escape closes the top one only, and
+ * focus goes back where it was. It sits in the top layer, so anything opened
+ * from inside it must too: Astryx's tooltips and menus do, and so does
+ * ContextMenu (see topLayer.ts).
  *
- * Escape and the backdrop close it, the page behind is locked while it is
- * open, focus starts inside and goes back where it was on close. Portalled to
- * <body>, so a card that clips or transforms its content cannot clip or
- * misplace it, and stacked dialogs answer Escape one at a time.
+ * Portalled to <body> like before: a dialog opened from a table row does
+ * not take the row's text styles, and React's events (a click, a
+ * right-click) stop at the dialog instead of reaching the row.
  *
- * Not the browser's <dialog>: its top layer sits above everything portalled
- * to <body>, so a menu or a tip opened inside one drew underneath it.
+ * The props are the ones the consoles already pass.
  */
 
-// Only the most recently opened answers Escape: a wizard opens a picker on
-// top of itself, and one keypress closed both.
-const stack: symbol[] = [];
-
 export type DialogWidth = 'sm' | 'md' | 'lg' | 'xl';
+const WIDTH: Record<DialogWidth, number> = { sm: 420, md: 560, lg: 840, xl: 1240 };
 
 export function Dialog({
   open = true,
@@ -49,101 +50,37 @@ export function Dialog({
   dismissible?: boolean;
   children: ReactNode;
 }) {
-  if (!open) return null;
-  return (
-    <Panel title={title} onClose={onClose} actions={actions} footer={footer} width={width}
-           flush={flush} dark={dark} dismissible={dismissible}>
-      {children}
-    </Panel>
-  );
-}
-
-function Panel({ title, onClose, actions, footer, width, flush, dark, dismissible, children }: {
-  title?: string;
-  onClose: () => void;
-  actions?: ReactNode;
-  footer?: ReactNode;
-  width: DialogWidth;
-  flush?: boolean;
-  dark?: boolean;
-  dismissible: boolean;
-  children: ReactNode;
-}) {
-  const panel = useRef<HTMLDivElement>(null);
-
-  // Read through refs so the effect runs once, on mount: callers pass inline
-  // arrows, and an effect keyed on them re-ran on every keystroke and pulled
-  // the caret out of the dialog's own input.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  const dismissibleRef = useRef(dismissible);
-  dismissibleRef.current = dismissible;
-
-  useEffect(() => {
-    const id = Symbol('dialog');
-    stack.push(id);
-    const before = document.activeElement as HTMLElement | null;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !dismissibleRef.current) return;
-      if (stack[stack.length - 1] !== id) return;
-      onCloseRef.current();
-    };
-    document.addEventListener('keydown', onKey);
-    // Restored rather than cleared: two stacked dialogs closing must not
-    // leave the page unscrollable.
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    // The first field, else the panel: a dialog opened to type into starts
-    // with the caret in it.
-    const field = panel.current?.querySelector<HTMLElement>('[autofocus], input:not([type=hidden]):not(:disabled), textarea, select');
-    (field ?? panel.current)?.focus();
-    return () => {
-      stack.splice(stack.indexOf(id), 1);
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-      before?.focus?.();
-    };
-  }, []);
-
+  const close = (isOpen: boolean) => {
+    if (!isOpen) onClose();
+  };
+  const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
   return toBody(
-    <div
-      className={styles.backdrop}
-      onMouseDown={dismissible ? onClose : undefined}
-      // In the body, but React passes its events up the tree it was opened
-      // from: a dialog opened from a table row would click and right-click
-      // that row too. Keys are left to bubble, for Escape on the document.
-      onClick={(event) => event.stopPropagation()}
-      onContextMenu={(event) => event.stopPropagation()}
-      onTouchStart={(event) => event.stopPropagation()}
+    <div className={styles.host} onClick={stop} onContextMenu={stop} onTouchStart={stop}>
+    <AstryxDialog
+      isOpen={open}
+      onOpenChange={close}
+      width={WIDTH[width]}
+      purpose={dismissible ? 'info' : 'required'}
+      padding={0}
+      aria-label={title}
+      className={dark ? styles.dark : undefined}
     >
-      <div
-        ref={panel}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={`${styles.panel} ${styles[width]} ${dark ? styles.dark : ''}`}
-        // mouseDown, not click: a drag that starts inside and ends on the
-        // backdrop (selecting text) must not close it.
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        {(title || actions) && (
-          <header className={styles.header}>
-            <h2 className={styles.title}>{title}</h2>
-            {actions && <div className={styles.actions}>{actions}</div>}
-            {dismissible && (
-              <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                     strokeLinecap="round" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
-              </button>
-            )}
-          </header>
+      <Layout
+        header={(title || actions) ? (
+          <DialogHeader title={title ?? ''} endContent={actions} onOpenChange={dismissible ? close : undefined} hasDivider />
+        ) : undefined}
+        content={(
+          <LayoutContent padding={flush || dark ? 0 : undefined} isScrollable={!(flush || dark)}>
+            {flush || dark ? <div className={styles.bodyFlush}>{children}</div> : children}
+          </LayoutContent>
         )}
-        <div className={flush || dark ? styles.bodyFlush : styles.body}>{children}</div>
-        {footer && <footer className={styles.footer}>{footer}</footer>}
-      </div>
+        footer={footer ? (
+          <LayoutFooter hasDivider>
+            <div className={styles.footer}>{footer}</div>
+          </LayoutFooter>
+        ) : undefined}
+      />
+    </AstryxDialog>
     </div>,
   );
 }

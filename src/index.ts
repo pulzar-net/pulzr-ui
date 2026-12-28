@@ -14,7 +14,7 @@ export { paletteVars, type HostPalette } from './palette';
 export { TopologyNode, topologyNodeSize } from './TopologyNode';
 export { bandName, portName, interfaceNames, linkRate, type Band, type InterfaceKind, type Nameable } from './interfaces';
 export { CLIENT_ACTIVE_SECONDS, clientActive, type ClientPresence } from './clients';
-export { Tip, IconHint, InfoTip, CopyHint, type IconComponent } from './Tip';
+export { Tip, IconHint, InfoTip, CopyHint, type IconComponent, type Placement } from './Tip';
 export {
   ContextMenu, useContextMenu, openItem, renameItem, copyItem, captureItem, removeItem, type MenuItem, type MenuAnchor,
 } from './ContextMenu';
@@ -28,3 +28,7 @@ export {
 export { SettingsList, SettingsCard, SettingsRow, SettingsActions } from './Settings';
 export { UplinkOrder, type OrderedUplink, type UplinkColumn } from './UplinkOrder';
 export { LoraCard, regionText, regionProblem, countryName, bandText, type LoraRegion, type LoraDelivery } from './Lora';
+export { PulzrProvider } from './astryx/Provider';
+export { pulzrTheme } from './astryx/theme';
+export { toast, type ToastOptions } from './astryx/toast';
+export { useTopLayer } from './topLayer';

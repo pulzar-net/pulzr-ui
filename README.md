@@ -86,12 +86,31 @@ support package for its gateways.
 Shipped as TypeScript and CSS modules; the console's bundler compiles it.
 
 ```sh
-npm install @pulzr/ui
+npm install @pulzr/ui @astryxdesign/core @stylexjs/stylex
 ```
 
-```ts
+The generic parts (dialog, tooltips, buttons, fields, switch, banner,
+toasts) are [Astryx](https://github.com/meta/astryx)'s, drawn with these
+tokens. React 19 or later.
+
+```tsx
 // main.tsx, before the console's own styles
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
 import '@pulzr/ui/tokens.css';
+import { PulzrProvider } from '@pulzr/ui';
+
+createRoot(root).render(<PulzrProvider><App /></PulzrProvider>);
+```
+
+`PulzrProvider` applies the Pulzr theme, holds the layer stack dialogs,
+menus and toasts share, and lets `toast` be called from anywhere:
+
+```ts
+import { toast } from '@pulzr/ui';
+
+toast.success('Saved');
+toast.error('Could not save', { description: error.message, action: { label: 'Retry', onClick: save } });
 ```
 
 ```tsx
@@ -107,8 +126,9 @@ import { ChannelScale, DeviceImage, IconHint, IndicatorGrid, PortsDiagram, Prope
 <span className="mono">{ip}</span> <IconHint icon={Lock} label="Reserved" />
 ```
 
-The interaction parts take `lucide-react` icons (a peer dependency) and
-position with `@floating-ui/react-dom`.
+The interaction parts take `lucide-react` icons (a peer dependency). The
+right-click menu positions with `@floating-ui/react-dom` and, like Astryx's
+overlays, opens in the browser's top layer so it draws above a dialog.
 
 With Vite, keep it out of dependency pre-bundling so its CSS modules and
 images go through the normal pipeline:

@@ -1,10 +1,15 @@
 # Type-check the components against React's types and check that the dark
 # tokens are written the same under the media query and under html.dark.
+#
+# A check/ branch is where a change that moves dependencies is tried before
+# main: npm does not run on the machines it is written on, so this job
+# writes the branch's package-lock.json itself and pushes it back (a push
+# with this token starts no second run), then checks against it.
 
 name: ci
 on:
   push:
-    branches: [main]
+    branches: [main, 'check/**']
   pull_request:
   workflow_dispatch:
 
@@ -19,12 +24,24 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
+      - name: Refresh the lock on a check branch
+        if: startsWith(github.ref, 'refs/heads/check/')
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          if ! git diff --quiet package-lock.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Refresh package-lock.json for the branch' package-lock.json
+            git push
+          fi
       - run: npm ci
       - run: npm run check
       - name: The package holds what it says

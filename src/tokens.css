@@ -60,6 +60,7 @@
   --accent-hover:   #0e8a58;
   --accent-subtle:  rgba(18, 166, 106, .08);
   --accent-ink:     #04130c;
+  --accent-on:     #ffffff;
 
   /* ---- section hues: a sidebar section's icon, its open row, its tables ---- */
   --hue-green:  #0e8a58;
@@ -152,6 +153,7 @@
     --accent:         #3ecf8e;
     --accent-hover:   #2fb77a;
     --accent-subtle:  rgba(62, 207, 142, .08);
+    --accent-on:     #04160e;
 
     --hue-green:  #3ecf8e;
     --hue-blue:   #4c9aff;
@@ -229,6 +231,7 @@ html.dark {
   --accent:         #3ecf8e;
   --accent-hover:   #2fb77a;
   --accent-subtle:  rgba(62, 207, 142, .08);
+  --accent-on:     #04160e;
 
   --hue-green:  #3ecf8e;
   --hue-blue:   #4c9aff;

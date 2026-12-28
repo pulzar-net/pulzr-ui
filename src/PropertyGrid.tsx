@@ -31,17 +31,19 @@ function absent(value: ReactNode): boolean {
   return value === null || value === undefined || value === '' || value === false;
 }
 
-export function Property({ label, mono = false, wide = false, title, children }: {
+export function Property({ label, mono = false, wide = false, full = false, title, children }: {
   label: string;
   /** Identifiers and addresses, read a character at a time. */
   mono?: boolean;
   /** Takes two cells: a long name, a fingerprint. */
   wide?: boolean;
+  /** Takes the whole row, however many cells that is: a sentence, a topic. */
+  full?: boolean;
   title?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className={`${styles.cell} ${wide ? styles.wide : ''}`} title={title}>
+    <div className={`${styles.cell} ${full ? styles.full : wide ? styles.wide : ''}`} title={title}>
       <span className={styles.label}>{label}</span>
       {absent(children)
         ? <span className={styles.none}>—</span>

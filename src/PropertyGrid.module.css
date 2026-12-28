@@ -29,6 +29,10 @@
   grid-column: span 2;
 }
 
+.full {
+  grid-column: 1 / -1;
+}
+
 .label {
   color: var(--label-color);
   font-size: var(--label-size);

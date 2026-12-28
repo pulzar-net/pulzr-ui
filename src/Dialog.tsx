@@ -61,7 +61,6 @@ export function Dialog({
       onOpenChange={close}
       width={WIDTH[width]}
       purpose={dismissible ? 'info' : 'required'}
-      padding={0}
       aria-label={title}
       className={dark ? styles.dark : undefined}
     >

@@ -9,6 +9,20 @@ import { defineTheme } from '@astryxdesign/core/theme';
  */
 const muted = (status: string) => `color-mix(in srgb, var(${status}) 12%, transparent)`;
 
+/**
+ * A field, whatever it holds: typed into or picked from, one fill, one
+ * hairline and one height, so two side by side read as one row. Said through
+ * the tokens the field reads, which leaves its focus and error colors alone.
+ */
+const FIELD = {
+  base: {
+    '--color-background-surface': 'var(--bg-secondary)',
+    '--color-border-control': 'var(--border-primary)',
+    paddingInline: '11px',
+  },
+  'size:sm': { paddingInline: '9px', fontSize: '12px' },
+} as const;
+
 export const pulzrTheme = defineTheme({
   name: 'pulzr',
   typography: {
@@ -77,6 +91,12 @@ export const pulzrTheme = defineTheme({
     '--color-text-cyan': 'var(--hue-sky)',
     '--color-text-gray': 'var(--hue-slate)',
 
+    // A form's controls are 34px, a table row's 26px: a row with a button in
+    // it is no taller than one without.
+    '--size-element-sm': '26px',
+    '--size-element-md': 'var(--control-height, 34px)',
+    '--size-element-lg': '38px',
+
     '--radius-inner': 'var(--radius-sm)',
     '--radius-element': 'var(--radius-md)',
     '--radius-container': 'var(--radius-lg)',
@@ -85,5 +105,56 @@ export const pulzrTheme = defineTheme({
     '--shadow-low': 'var(--card-shadow)',
     '--shadow-med': 'var(--card-shadow-hover)',
     '--shadow-high': 'var(--pop-shadow)',
+  },
+  components: {
+    button: {
+      'size:sm': { fontSize: '12px', paddingInline: '9px' },
+      // On the page's gray ground a gray fill is no edge at all: a surface
+      // with a hairline reads as a button on a card and off it.
+      'variant:secondary': {
+        backgroundColor: 'var(--bg-elevated)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--border-primary)',
+        ':hover': { backgroundColor: 'var(--bg-tertiary)', borderColor: 'var(--border-secondary)' },
+      },
+      // Outlined, not filled: a destructive button as loud as the primary one
+      // gets clicked by muscle memory.
+      'variant:destructive': {
+        backgroundColor: 'var(--bg-elevated)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'color-mix(in srgb, var(--status-error) 45%, transparent)',
+        color: 'var(--status-error)',
+        ':hover': { backgroundColor: muted('--status-error') },
+      },
+      'variant:ghost': { color: 'var(--text-secondary)' },
+    },
+    'text-input': FIELD,
+    'text-area': FIELD,
+    'number-input': FIELD,
+    selector: {
+      ...FIELD,
+      'variant:ghost': { color: 'var(--text-secondary)' },
+    },
+    tab: {
+      selected: { color: 'var(--accent)' },
+    },
+    // A toast is a card over the page, and its icon carries what kind it is:
+    // a red icon on a red card could not be read.
+    toast: {
+      base: {
+        backgroundColor: 'var(--bg-elevated)',
+        color: 'var(--text-primary)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--border-primary)',
+        borderRadius: 'var(--radius-md)',
+        boxShadow: 'var(--pop-shadow)',
+        paddingBlock: '10px',
+        paddingInline: '12px',
+        width: '340px',
+      },
+    },
   },
 });

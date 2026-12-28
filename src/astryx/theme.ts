@@ -137,6 +137,10 @@ export const pulzrTheme = defineTheme({
       ...FIELD,
       'variant:ghost': { color: 'var(--text-secondary)' },
     },
+    // The height of a line of its label, not a box taller than it.
+    'checkbox-indicator': {
+      'size:sm': { width: '16px', height: '16px', borderRadius: '4px' },
+    },
     tab: {
       selected: { color: 'var(--accent)' },
     },
